@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🤖 AI Resume Analyzer</h1>
+            <p class="subtitle">Analyze and optimize your resume for success</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Two Column Layout -->
+        <div class="main-layout">
+            <!-- Left Column: Resume Upload Section -->
+            <section class="section upload-section">
+                <div class="section-content">
+                    <h2>📄 Upload Your Resume</h2>
+                    
+                    <!-- Drag and Drop Area -->
+                    <div class="drop-zone" id="dropZone">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        </svg>
+                        <p>Drag and drop your resume here or click to upload</p>
+                        <p class="file-types">(PDF or DOCX)</p>
+                    </div>
+
+                    <!-- File Input (Hidden) -->
+                    <input type="file" id="fileInput" accept=".pdf,.docx,.doc" style="display: none;">
+
+                    <!-- File Info -->
+                    <div id="fileInfo" class="file-info" style="display: none;">
+                        <p><strong>File:</strong> <span id="fileName"></span></p>
+                        <button type="button" class="btn-secondary" onclick="clearFile()">Clear</button>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button id="analyzeBtn" class="btn-primary" onclick="analyzeResume()" disabled>
+                        Analyze Resume
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Job Description Section -->
+            <section class="section job-desc-section">
+                <div class="section-content">
+                    <h2>📋 Job Description</h2>
+                    <p class="section-info">Enter or paste the job description to compare skills and keywords</p>
+                    
+                    <textarea id="jobDescription" class="textarea" placeholder="Paste job description here...">Senior Software Engineer - Full Stack Development
+
+Required Skills:
+- JavaScript (ES6+)
+- React.js or Vue.js
+- Node.js
+- SQL and NoSQL databases
+- RESTful API design
+
+Preferred:
+- TypeScript
+- Docker and Kubernetes
+- AWS or Azure
+- GraphQL
+- CI/CD pipelines
+
+Experience:
+- 5+ years in software development
+- 2+ years with modern frontend frameworks
+- Experience with cloud platforms
+
+Education:
+- Bachelor's degree in Computer Science or related field</textarea>
+                    
+                    <button type="button" class="btn-secondary" onclick="clearJobDescription()">Clear</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Analysis Results Section -->
+        <section id="resultsSection" class="section results-section" style="display: none;">
+            <div class="section-content">
+                <h2>📊 Analysis Results</h2>
+
+                <!-- Overall Score Card -->
+                <div class="score-card">
+                    <div class="score-header">
+                        <h3>Overall Resume Score</h3>
+                        <div class="score-display">
+                            <span class="score-number" id="scoreNumber">0</span>
+                            <span class="score-total">/100</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p id="scoreMessage" class="score-message"></p>
+                </div>
+
+                <!-- Score Breakdown -->
+                <div class="breakdown-grid">
+                    <div class="breakdown-card">
+                        <h4>Skills Match</h4>
+                        <div class="mini-progress">
+                            <div class="mini-fill" id="skillsProgress"></div>
+                        </div>
+                        <p class="breakdown-score" id="skillsScore">0%</p>
+                    </div>
+                    <div class="breakdown-card">
+                        <h4>Keywords Found</h4>
+                        <div class="mini-progress">
+                            <div class="mini-fill" id="keywordsProgress"></div>
+                        </div>
+                        <p class="breakdown-score" id="keywordsScore">0%</p>
+                    </div>
+                    <div class="breakdown-card">
+                        <h4>Formatting</h4>
+                        <div class="mini-progress">
+                            <div class="mini-fill" id="formattingProgress"></div>
+                        </div>
+                        <p class="breakdown-score" id="formattingScore">0%</p>
+                    </div>
+                    <div class="breakdown-card">
+                        <h4>Completeness</h4>
+                        <div class="mini-progress">
+                            <div class="mini-fill" id="completenessProgress"></div>
+                        </div>
+                        <p class="breakdown-score" id="completenessScore">0%</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Feedback Section -->
+                <div class="feedback-section">
+                    <h3>📝 Section-wise Feedback</h3>
+
+                    <!-- Skills -->
+                    <div class="feedback-card">
+                        <div class="feedback-header" onclick="toggleFeedback(this)">
+                            <h4>💼 Skills</h4>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="feedback-content">
+                            <p id="skillsFeedback"></p>
+                        </div>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="feedback-card">
+                        <div class="feedback-header" onclick="toggleFeedback(this)">
+                            <h4>🎯 Experience</h4>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="feedback-content">
+                            <p id="experienceFeedback"></p>
+                        </div>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="feedback-card">
+                        <div class="feedback-header" onclick="toggleFeedback(this)">
+                            <h4>🎓 Education</h4>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="feedback-content">
+                            <p id="educationFeedback"></p>
+                        </div>
+                    </div>
+
+                    <!-- Keywords -->
+                    <div class="feedback-card">
+                        <div class="feedback-header" onclick="toggleFeedback(this)">
+                            <h4>🔍 Keywords Analysis</h4>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="feedback-content">
+                            <div>
+                                <h5>Found Keywords:</h5>
+                                <div id="foundKeywords" class="keywords-list"></div>
+                                <h5 style="margin-top: 1rem;">Missing Keywords:</h5>
+                                <div id="missingKeywords" class="keywords-list missing"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggestions Section -->
+                <div class="suggestions-section">
+                    <h3>💡 Suggestions for Improvement</h3>
+                    <ul id="suggestionsList" class="suggestions-list"></ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="button" class="btn-primary" onclick="location.reload()">
+                        Analyze Another Resume
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="exportResults()">
+                        Download Report
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Bar (shown during analysis) -->
+        <div id="progressContainer" class="progress-container" style="display: none;">
+            <div class="progress-bar large">
+                <div class="progress-fill" id="analysisProgress"></div>
+            </div>
+            <p id="progressText">Analyzing resume...</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 AI Resume Analyzer. Analyze with confidence.</p>
+    </footer>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+</body>
+</html>
